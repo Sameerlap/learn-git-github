@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Timer - Orange Aesthetic</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            /* Warm Orange Gradient Theme based on the inspiration */
+            --bg-color: #faf6f3;
+            --text-main: #1c1c1e;
+            --text-muted: #8e8e93;
+            --primary-orange: #ff7f3f;
+            --primary-orange-light: #ff9f6f;
+            --gradient-orange: linear-gradient(135deg, #ff9b44 0%, #ff5e3a 100%);
+            --card-bg: #ffffff;
+            --break-green: #34c759;
+            --break-green-gradient: linear-gradient(135deg, #34d058 0%, #28a745 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Mobile App Container */
+        .app-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 400px;
+            height: 850px;
+            max-height: 95vh;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px rgba(255, 110, 50, 0.15), 0 0 0 10px #fff;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 40px 24px 20px 24px;
+        }
+
+        /* Top Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid #f0f0f0;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #f8f8f8;
+        }
+
+        /* Task Label */
+        .task-label {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .task-label h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .task-label p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 300;
+        }
+
+        /* Timer Circle Display */
+        .timer-wrapper {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            background: var(--gradient-orange);
+            box-shadow: 0 15px 35px rgba(255, 94, 58, 0.3);
+            transition: all 0.5s ease;
+        }
+
+        .timer-inner {
+            width: 210px;
+            height: 210px;
+            background: #1c1c1e;
+            /* Dark inner circle from reference */
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            box-shadow: inset 0 5px 15px rgba(0, 0, 0, 0.5);
+            transition: background 0.5s ease;
+        }
+
+        .time-display {
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        .time-label {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #a0a0a0;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .play-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #1c1c1e;
+            color: white;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            background: #2c2c2e;
+        }
+
+        .play-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+            margin-left: 4px;
+            /* offset play icon slightly */
+        }
+
+        .play-btn.playing svg {
+            margin-left: 0;
+            /* reset offset for pause */
+        }
+
+        .secondary-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f4f4f4;
+            color: var(--text-main);
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .secondary-btn:hover {
+            background: #e8e8e8;
+        }
+
+        /* Motivation Text */
+        .motivation {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.95rem;
+            color: var(--primary-orange);
+            font-weight: 500;
+            min-height: 24px;
+            padding: 10px 20px;
+            background: rgba(255, 127, 63, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+            align-self: center;
+        }
+
+        /* Settings Pills */
+        .settings-pills {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 40px;
+            margin-bottom: auto;
+        }
+
+        .pill {
+            padding: 10px 16px;
+            background: #f4f4f4;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .pill.active {
+            background: rgba(255, 127, 63, 0.1);
+            color: var(--primary-orange);
+            border-color: rgba(255, 127, 63, 0.3);
+        }
+
+        /* Bottom Navigation Bar Mockup */
+        .bottom-nav {
+            background: #1c1c1e;
+            width: 90%;
+            margin: 0 auto;
+            padding: 15px 24px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-item {
+            color: #6c6c70;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .nav-item.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Break Mode Overrides */
+        body.break-mode .timer-wrapper {
+            background: var(--break-green-gradient);
+            box-shadow: 0 15px 35px rgba(52, 199, 89, 0.3);
+        }
+
+        body.break-mode .motivation {
+            color: var(--break-green);
+            background: rgba(52, 199, 89, 0.1);
+        }
+
+        body.break-mode .pill.active {
+            background: rgba(52, 199, 89, 0.1);
+            color: var(--break-green);
+            border-color: rgba(52, 199, 89, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <div class="header">
+            <button class="icon-btn" onclick="resetTimer()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                </svg>
+            </button>
+            <h1>Focus</h1>
+            <button class="icon-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="task-label">
+            <h2 id="modeTitle">Deep Work Session</h2>
+            <p id="cycleDisplay">Cycle 1 of 4</p>
+        </div>
+
+        <div class="timer-wrapper">
+            <div class="timer-inner">
+                <div class="time-display" id="timeDisplay">25:00</div>
+                <div class="time-label" id="statusLabel">Start</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="secondary-btn" onclick="skipPhase()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="5 4 15 12 5 20 5 4" />
+                    <line x1="19" y1="5" x2="19" y2="19" />
+                </svg>
+            </button>
+
+            <button class="play-btn" id="startBtn" onclick="toggleTimer()">
+                <!-- Play Icon -->
+                <svg id="playIcon" viewBox="0 0 24 24">
+                    <path d="M5 3l14 9-14 9V3z" />
+                </svg>
+                <!-- Pause Icon (hidden initially) -->
+                <svg id="pauseIcon" style="display:none;" viewBox="0 0 24 24">
+                    <rect x="6" y="4" width="4" height="16" />
+                    <rect x="14" y="4" width="4" height="16" />
+                </svg>
+            </button>
+
+            <button class="secondary-btn" onclick="resetTimer()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="motivation" id="motivationMsg">Stay Focused, One Pomodoro at a Time</div>
+
+        <div class="settings-pills">
+            <div class="pill active" id="pill25" onclick="setPreset(25)">25m</div>
+            <div class="pill" id="pill50" onclick="setPreset(50)">50m</div>
+            <div class="pill" id="pillBreak" onclick="setPreset(5, true)">Break</div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+            </div>
+            <div class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+            </div>
+            <div class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
+            </div>
+            <div class="nav-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let timerInterval = null;
+        let timeRemaining = 25 * 60;
+        let studyDuration = 25 * 60;
+        let breakDuration = 5 * 60;
+        let isStudyMode = true;
+        let currentCycle = 1;
+        let totalCycles = 4;
+        let isRunning = false;
+
+        // Elements
+        const timeDisplay = document.getElementById('timeDisplay');
+        const statusLabel = document.getElementById('statusLabel');
+        const modeTitle = document.getElementById('modeTitle');
+        const cycleDisplay = document.getElementById('cycleDisplay');
+        const motivationMsg = document.getElementById('motivationMsg');
+        const startBtn = document.getElementById('startBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const pills = document.querySelectorAll('.pill');
+
+        const audioAlert = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+
+        function updateDisplay() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            timeDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            cycleDisplay.textContent = `Cycle ${currentCycle} of ${totalCycles}`;
+            document.title = `(${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}) Focus`;
+        }
+
+        function toggleTimer() {
+            if (isRunning) pauseTimer();
+            else startTimer();
+        }
+
+        function startTimer() {
+            isRunning = true;
+            startBtn.classList.add('playing');
+            playIcon.style.display = 'none';
+            pauseIcon.style.display = 'block';
+            statusLabel.textContent = 'Focusing...';
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateDisplay();
+                if (timeRemaining <= 0) handlePhaseComplete();
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            startBtn.classList.remove('playing');
+            playIcon.style.display = 'block';
+            pauseIcon.style.display = 'none';
+            statusLabel.textContent = 'Paused';
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeRemaining = studyDuration;
+            isStudyMode = true;
+            currentCycle = 1;
+            updateVisuals();
+            statusLabel.textContent = 'Start';
+            updateDisplay();
+        }
+
+        function skipPhase() {
+            pauseTimer();
+            handlePhaseComplete();
+        }
+
+        function handlePhaseComplete() {
+            audioAlert.play().catch(e => console.log('Audio disabled'));
+
+            if (isStudyMode) {
+                isStudyMode = false;
+                timeRemaining = breakDuration;
+            } else {
+                currentCycle++;
+                if (currentCycle > totalCycles) {
+                    currentCycle = 1; // loop back or end session depending on logic
+                }
+                isStudyMode = true;
+                timeRemaining = studyDuration;
+            }
+
+            updateVisuals();
+            startTimer();
+        }
+
+        function updateVisuals() {
+            if (isStudyMode) {
+                document.body.classList.remove('break-mode');
+                modeTitle.textContent = 'Deep Work Session';
+                motivationMsg.textContent = 'Stay Focused, One Pomodoro at a Time';
+                updateActivePill(studyDuration / 60);
+            } else {
+                document.body.classList.add('break-mode');
+                modeTitle.textContent = 'Rest & Recharge';
+                motivationMsg.textContent = 'Healthy breaks for better productivity';
+                updateActivePill('Break');
+            }
+        }
+
+        function setPreset(mins, isBreak = false) {
+            pauseTimer();
+            isStudyMode = !isBreak;
+
+            if (isBreak) {
+                breakDuration = mins * 60;
+                timeRemaining = breakDuration;
+            } else {
+                studyDuration = mins * 60;
+                timeRemaining = studyDuration;
+            }
+
+            updateVisuals();
+            updateDisplay();
+            statusLabel.textContent = 'Start';
+        }
+
+        function updateActivePill(val) {
+            pills.forEach(p => p.classList.remove('active'));
+            if (val === 25) document.getElementById('pill25').classList.add('active');
+            else if (val === 50) document.getElementById('pill50').classList.add('active');
+            else if (val === 'Break') document.getElementById('pillBreak').classList.add('active');
+        }
+
+        // Initialize
+        updateDisplay();
+    </script>
+</body>
+
+</html>
